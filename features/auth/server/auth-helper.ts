@@ -12,11 +12,12 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function getAuthSession() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims 本地验签 JWT，不发网络请求（getUser 每次都要往返 Supabase Auth）
+  // ponytail: 会话被服务端撤销后，JWT 过期前仍有效；与中间件的判定口径一致
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if (!user) throw new Error("User not found");
+  if (!claims?.sub) throw new Error("User not found");
 
-  return { supabase, user };
+  return { supabase, user: { id: claims.sub, email: claims.email as string | undefined } };
 }

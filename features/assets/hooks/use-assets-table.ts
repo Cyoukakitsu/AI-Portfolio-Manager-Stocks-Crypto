@@ -5,9 +5,9 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useInvalidateAssets } from "@/features/assets/hooks/use-invalidate-assets";
 import { deleteAsset } from "@/features/assets/server/assets";
 import {
   deleteTransaction,
@@ -20,7 +20,7 @@ type UseAssetsTableParams = {
 };
 
 export function useAssetsTable({ assets }: UseAssetsTableParams) {
-  const router = useRouter();
+  const invalidate = useInvalidateAssets();
 
   // 当前展开的资产 ID（同时只能展开一行）
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -108,7 +108,7 @@ export function useAssetsTable({ assets }: UseAssetsTableParams) {
     } catch {
       toast.error("Failed to add transaction, please try again");
     }
-    router.refresh();
+    invalidate();
   }
 
   // 确认删除资产
@@ -116,7 +116,7 @@ export function useAssetsTable({ assets }: UseAssetsTableParams) {
     if (!deletingAssetId) return;
     try {
       await deleteAsset(deletingAssetId);
-      router.refresh();
+      invalidate();
     } catch {
       toast.error("Failed to delete asset");
     } finally {
@@ -131,6 +131,7 @@ export function useAssetsTable({ assets }: UseAssetsTableParams) {
       await deleteTransaction(deletingTx.id);
       const data = await getTransactions(deletingTx.assetId);
       setTransactionsMap((prev) => ({ ...prev, [deletingTx.assetId]: data }));
+      invalidate();
       toast.success("Transaction deleted");
     } catch {
       toast.error("Failed to delete transaction");

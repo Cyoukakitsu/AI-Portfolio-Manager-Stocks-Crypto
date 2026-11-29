@@ -202,11 +202,11 @@
 
 **验收标准**
 - [x] 未登录 `curl` 调用 `/api/ai-analysis` 返回 401（2026-11-09 实测，含畸形 body）
-- [ ] 传未知或重复的 persona、非法 symbol 返回 400
-- [ ] 分析途中关闭页面或点击重新分析后，服务端日志显示上一次请求已中止
-- [ ] 模拟 agent 或 coordinator 失败时，前端只看到通用错误文案，服务端日志有详情
-- [ ] 行情接口失败时 coordinator 不再收到 `$0`
-- [ ] 连续点击两次分析，第二次的占位卡片与加载状态正常
+- [x] 传未知或重复的 persona、非法 symbol 返回 400（2026-11-29 登录态实测：非法 symbol、未知 persona、重复 persona、空 persona、畸形 body 均 400，合法请求 200）
+- [x] 分析途中关闭页面或点击重新分析后，服务端日志显示上一次请求已中止（2026-11-29 实测：中止后日志出现 `client disconnected, aborting AAPL`）
+- [ ] 模拟 agent 或 coordinator 失败时，前端只看到通用错误文案，服务端日志有详情（2026-11-29 偶然触发过一次 agent 失败：服务端日志有 `No object generated` 详情、客户端收到 error 事件，但没抓到前端显示的文案，所以不勾）
+- [x] 行情接口失败时 coordinator 不再收到 `$0`（2026-11-29 用查不到行情的 ZZZZQQ 跑 3 次：coordinator 均正常返回，摘要写“数据取不到”，没有出现 $0；只验证了行为，没有抓到发给模型的 prompt）
+- [x] 连续点击两次分析，第二次的占位卡片与加载状态正常（2026-11-29 同一帧内连点两次：加载状态正常结束，只出现一组结果）
 - [x] `./init.sh` 通过，并补充对应的 schema / 入参校验测试（新增 `analysisRequestSchema`、放宽后的输出 schema、`parseSseEvent` 的测试，共 35 个）
 
 **同时发现、不在本任务范围**：`app/api` 下其余路由同样没有调用 `getAuthSession()`（`yahoofinance/*`、`assets/news`、`assets/ai-summary`），排期时一并确认哪些需要加登录保护。

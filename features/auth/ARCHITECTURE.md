@@ -20,7 +20,7 @@
 ### 共享 Helper（`server/auth-helper.ts`）
 
 ```ts
-getAuthSession(): Promise<{ supabase: SupabaseClient; user: User }>
+getAuthSession(): Promise<{ supabase: SupabaseClient; user: { id: string; email?: string } }>
 ```
 
 **其他所有 feature 的 server actions 必须通过此函数获取 supabase client 和当前用户，禁止自行创建 client。**

@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
       type: item.quoteType,
     }));
 
-    return NextResponse.json(results);
+    return NextResponse.json(results, { headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=120" } });
   } catch (err) {
     const isValidationError =
       err instanceof Error && err.message.includes("Failed validation");

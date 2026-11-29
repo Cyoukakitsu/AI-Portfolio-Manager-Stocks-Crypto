@@ -39,5 +39,5 @@ export async function GET(req: NextRequest) {
       }
     }),
   );
-  return NextResponse.json({ results });
+  return NextResponse.json({ results }, { headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=120" } });
 }
